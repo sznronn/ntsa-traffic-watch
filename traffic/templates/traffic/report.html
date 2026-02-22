@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report Incident - NTSA Traffic Watch</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #d32f2f; }
+        form { max-width: 600px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, textarea, select { width: 100%; padding: 8px; margin-top: 5px; }
+        button { background: #d32f2f; color: white; padding: 10px 20px; border: none; margin-top: 20px; cursor: pointer; }
+        button:hover { background: #b71c1c; }
+        .back { margin-top: 20px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <h1>🚨 Report Traffic Incident</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <label>Title:</label>
+        <input type="text" name="title" required placeholder="Brief description">
+        
+        <label>Description:</label>
+        <textarea name="description" rows="4" required placeholder="Detailed description of what happened"></textarea>
+        
+        <label>Incident Type:</label>
+        <select name="incident_type" required>
+            {% for type_code, type_name in types %}
+            <option value="{{ type_code }}">{{ type_name }}</option>
+            {% endfor %}
+        </select>
+        
+        <label>Severity:</label>
+        <select name="severity" required>
+            {% for level, name in severities %}
+            <option value="{{ level }}">{{ name }}</option>
+            {% endfor %}
+        </select>
+        
+        <label>Area:</label>
+        <select name="area" required>
+            {% for area in areas %}
+            <option value="{{ area.id }}">{{ area.name }}</option>
+            {% endfor %}
+        </select>
+        
+        <label>Location Description:</label>
+        <input type="text" name="location_description" required placeholder="e.g., Near Kenyatta Hospital">
+        
+        <button type="submit">Submit Report</button>
+    </form>
+    
+    <a href="{% url 'home' %}" class="back">← Back to Home</a>
+</body>
+</html>
