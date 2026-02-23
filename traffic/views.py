@@ -1,13 +1,10 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Incident, Area
 
 
 def home(request):
-    """Homepage with active incidents"""
     incidents = Incident.objects.filter(is_active=True).order_by('-created_at')
     areas = Area.objects.all()
-    
     return render(request, 'traffic/home.html', {
         'incidents': incidents,
         'areas': areas,
@@ -15,18 +12,12 @@ def home(request):
 
 
 def incident_detail(request, incident_id):
-    """Show single incident details"""
     incident = get_object_or_404(Incident, id=incident_id)
-    return render(request, 'traffic/incident_detail.html', {
-        'incident': incident,
-    })
+    return render(request, 'traffic/incident_detail.html', {'incident': incident})
 
 
-@login_required
 def report_incident(request):
-    """Form for users to report incidents"""
     if request.method == 'POST':
-        # Get data from form
         title = request.POST.get('title')
         description = request.POST.get('description')
         incident_type = request.POST.get('incident_type')
@@ -34,7 +25,10 @@ def report_incident(request):
         area_id = request.POST.get('area')
         location_description = request.POST.get('location_description')
         
-        # Create incident
+        # Create anonymous user or get default
+        from django.contrib.auth.models import User
+        anonymous_user, created = User.objects.get_or_create(username='anonymous')
+        
         area = Area.objects.get(id=area_id)
         Incident.objects.create(
             title=title,
@@ -43,10 +37,9 @@ def report_incident(request):
             severity=severity,
             area=area,
             location_description=location_description,
-            reported_by=request.user,
+            reported_by=anonymous_user,
             is_active=True
         )
-        
         return redirect('home')
     
     areas = Area.objects.all()
